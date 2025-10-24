@@ -1,97 +1,76 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+### 项目描述
 
-# Getting Started
+这是一个基于前端框架 ReactNative 开发的 App,兼容 ios 和 android 系统
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+### 开发流程
 
-## Step 1: Start Metro
+## 前端环境
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+nodejs 版本要求 >= 20.19.4
+前端依赖包管理工具推荐使用 yarn
+react 19
+react-native 0.82
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## ios 环境搭建
 
-```sh
-# Using npm
-npm start
+xcode
 
-# OR using Yarn
-yarn start
-```
+## android 环境搭建
 
-## Step 2: Build and run your app
+AndroidStudio + OPenJDK(zulu@17)
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+## 安卓正式打包流程
 
-### Android
+1. 进入 android 目录：
 
-```sh
-# Using npm
-npm run android
+   ```sh
+   cd android
+   ```
 
-# OR using Yarn
-yarn android
-```
+2. 生成签名证书（仅首次需要）：
 
-### iOS
+   ```sh
+   keytool -genkeypair -v -keystore my-release-key.keystore -alias my-key-alias -keyalg RSA -keysize 2048 -validity 10000
+   ```
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+   按提示设置密码，生成的 my-release-key.keystore 放到 android/app 目录下。
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+3. 配置签名（编辑 android/app/build.gradle）：
+   在 `android { ... }` 里添加：
 
-```sh
-bundle install
-```
+   ```gradle
+   signingConfigs {
+       release {
+           storeFile file('my-release-key.keystore')
+           storePassword '你的密码'
+           keyAlias 'my-key-alias'
+           keyPassword '你的密码'
+       }
+   }
+   buildTypes {
+       release {
+           signingConfig signingConfigs.release
+           minifyEnabled false
+           shrinkResources false
+           proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+       }
+   }
+   ```
 
-Then, and every time you update your native dependencies, run:
+4. 打包 APK（release）：
 
-```sh
-bundle exec pod install
-```
+   ```sh
+   ./gradlew assembleRelease
+   ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+   生成的 APK 路径：android/app/build/outputs/apk/release/app-release.apk
 
-```sh
-# Using npm
-npm run ios
+5. 打包 AAB（Google Play 推荐）：
 
-# OR using Yarn
-yarn ios
-```
+   ```sh
+   ./gradlew bundleRelease
+   ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+   生成的 AAB 路径：android/app/build/outputs/bundle/release/app-release.aab
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+6. 上传 APK/AAB 到应用市场或直接分发。
