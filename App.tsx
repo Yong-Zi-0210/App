@@ -6,71 +6,52 @@
  */
 
 // import { NewAppScreen } from '@react-native/new-app-screen';
-import {
-  StatusBar,
-  StyleSheet,
-  useColorScheme,
-  View,
-  Text,
-} from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import { enableScreens } from 'react-native-screens';
+
+import React from 'react';
+import { StyleSheet } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
+import HomeScreen from './src/screens/HomeScreen';
+import MineScreen from './src/screens/MineScreen';
+
+enableScreens();
+const Tab = createBottomTabNavigator();
 
 function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
+      <SafeAreaView style={styles.container}>
+        <NavigationContainer>
+          <Tab.Navigator>
+            <Tab.Screen name="首页" component={HomeScreen} />
+            <Tab.Screen name="我的" component={MineScreen} />
+          </Tab.Navigator>
+        </NavigationContainer>
+      </SafeAreaView>
     </SafeAreaProvider>
-  );
-}
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      {/* <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      /> */}
-      <View style={styles.centerContent}>
-        {/* <StatusBar barStyle="dark-content" /> */}
-        <View>
-          <View class-name={'status-bar'} />
-          <Text style={styles.welcome}>ReactNative App</Text>
-          <Text style={styles.info}>
-            安全区 Insets: {JSON.stringify(safeAreaInsets)}
-          </Text>
-        </View>
-      </View>
-    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  centerContent: {
-    flex: 1,
     justifyContent: 'center',
-    alignItems: 'center',
+    marginHorizontal: 16,
   },
-  welcome: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 16,
-    color: '#333',
+  title: {
+    textAlign: 'center',
+    marginVertical: 8,
   },
-  info: {
-    fontSize: 14,
-    color: '#666',
+  fixToText: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  separator: {
+    marginVertical: 8,
+    borderBottomColor: '#737373',
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
 });
-
 export default App;
